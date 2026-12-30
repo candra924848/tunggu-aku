@@ -109,6 +109,7 @@ nav{
   font-size:.78rem;
   cursor:pointer;
   white-space:nowrap;
+  text-decoration:none;
 }
 .theme-btn:hover,.theme-btn:focus-visible{background:var(--hink);color:#2a1f33}
 
@@ -657,6 +658,42 @@ body.reader-modal-open{overflow:hidden}
   .reader-modal-bar{padding:.65rem .85rem}
   .reader-modal-title{display:none}
 }
+.gsi-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:.65rem;
+  font-family:Poppins,system-ui,sans-serif;
+  font-size:.88rem;
+  font-weight:500;
+  color:#1f1f1f;
+  background:#fff;
+  border:1px solid #dadce0;
+  border-radius:999px;
+  padding:.62rem 1.25rem;
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.08);
+  transition:background-color .15s ease,box-shadow .15s ease;
+}
+.gsi-btn:hover,.gsi-btn:focus-visible{background:#f7f8f8;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.gsi-btn:disabled{opacity:.6;cursor:not-allowed}
+.session-identity{display:flex;align-items:center;gap:.75rem;min-width:0}
+.session-avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  object-fit:cover;
+  flex:0 0 auto;
+  border:1px solid var(--line);
+}
+.session-avatar.is-fallback{
+  display:grid;
+  place-items:center;
+  background:var(--surface);
+  color:var(--accent);
+  font-family:Poppins,system-ui,sans-serif;
+  font-weight:600;
+  font-size:.95rem;
+}
 </style>
 </head>
 <body>
@@ -673,7 +710,7 @@ body.reader-modal-open{overflow:hidden}
       <a href="#bab">Daftar bab</a>
       <a href="#baca">Baca</a>
     </div>
-    <button type="button" class="theme-btn" id="navAccessBtn">Masuk</button>
+    <a class="theme-btn" id="navAccessBtn" href="https://login-tunggu-aku.vercel.app/" target="_blank" rel="noopener noreferrer">Masuk</a>
     <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false">Mode Gelap</button>
   </div>
 </nav>
@@ -771,8 +808,8 @@ body.reader-modal-open{overflow:hidden}
 
   <section class="read rv" id="baca">
     <h2>Mulai membaca online</h2>
-    <p class="read-lead">Ajukan izin baca dengan email akun Google Anda. Akses seluruh bab akan terbuka setelah disetujui langsung oleh penulis.</p>
-    <div id="readerApp"></div>
+    <p>Masuk melalui halaman pembaca online untuk mengajukan akses dan membaca novel.</p>
+    <a class="btn p" href="https://login-tunggu-aku.vercel.app/" target="_blank" rel="noopener noreferrer">Masuk</a>
   </section>
 </main>
 
@@ -865,6 +902,5 @@ body.reader-modal-open{overflow:hidden}
   requestAnimationFrame(revealVisible);
 })();
 </script>
-<script src="/reader.js" defer></script>
 </body>
 </html>

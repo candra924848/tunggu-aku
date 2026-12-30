@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Ganti EMAIL_PENULIS_ANDA@gmail.com dengan alamat email Google Anda di Firebase Console,
+    // atau buat dokumen kosong di koleksi admins/{UID_ANDA}.
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'EMAIL_PENULIS_ANDA@gmail.com' &&
+         request.auth.token.email_verified == true)
+      );
+    }
+
+    function isApprovedReader() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/readers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/readers/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    function validReaderFields(data) {
+      return data.uid is string
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.note is string && data.note.size() <= 300
+        && data.status in ['pending', 'approved', 'rejected'];
+    }
+
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list, write: if false;
+    }
+
+    match /readers/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && validReaderFields(request.resource.data);
+
+      allow update: if isAdmin() && validReaderFields(request.resource.data)
+        || (
+          isOwner(uid)
+          && resource.data.status != 'approved'
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.status == 'pending'
+          && validReaderFields(request.resource.data)
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    match /chapters/{chapterId} {
+      allow read: if isAdmin()
+        || chapterId == '0'
+        || (isApprovedReader() && resource.data.isPublished == true);
+
+      allow create, update: if isAdmin()
+        && request.resource.data.number is int
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 140
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 280
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= 200000
+        && request.resource.data.isPublished is bool;
+
+      allow delete: if isAdmin();
+    }
+
+    match /test/connection {
+      allow read: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
