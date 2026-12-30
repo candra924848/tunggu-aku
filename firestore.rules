@@ -80,6 +80,47 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /orders/{orderId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.packageId in ['online', 'print']
+        && request.resource.data.packageName is string
+        && request.resource.data.packageName.size() <= 80
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0
+        && request.resource.data.paymentMethod is string
+        && request.resource.data.paymentMethod.size() <= 60
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 400;
+
+      allow update: if isAdmin()
+        && request.resource.data.status in ['pending', 'approved', 'rejected'];
+
+      allow delete: if isAdmin();
+    }
+
+    match /settings/store {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.onlinePrice is number
+        && request.resource.data.onlinePrice >= 0
+        && request.resource.data.printEnabled is bool
+        && request.resource.data.printPrice is number
+        && request.resource.data.printPrice >= 0
+        && request.resource.data.paymentInstructions is string
+        && request.resource.data.paymentInstructions.size() <= 1000
+        && request.resource.data.confirmUrl is string
+        && request.resource.data.confirmUrl.size() <= 300;
+    }
+
     match /test/connection {
       allow read: if false;
     }

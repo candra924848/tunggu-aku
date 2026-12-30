@@ -1,4 +1,5 @@
 import express from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { firebaseConfig } from "./firebase-config.js";
@@ -12,8 +13,26 @@ const HOST = "0.0.0.0";
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "candra924848@gmail.com").trim().toLowerCase();
 
 const indexHtmlPath = path.join(__dirname, "index.html");
+const beliHtmlPath = path.join(__dirname, "beli.html");
+const beliJsPath = path.join(__dirname, "beli.js");
 const readerJsPath = path.join(__dirname, "reader.js");
 const firebaseConfigJsPath = path.join(__dirname, "firebase-config.js");
+
+let cachedFrontCover = null;
+function getFrontCoverBuffer() {
+  if (cachedFrontCover) return cachedFrontCover;
+  try {
+    const html = fs.readFileSync(indexHtmlPath, "utf8");
+    const match = html.match(/<img[^>]+src="data:(image\/jpeg);base64,([^"]+)"/);
+    if (match && match[2]) {
+      cachedFrontCover = Buffer.from(match[2], "base64");
+      return cachedFrontCover;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
@@ -54,7 +73,30 @@ app.post("/api/auth/verify-admin", async (req, res) => {
   }
 });
 
+// Serves the front cover JPEG extracted from index.html without duplicating base64 payloads
+app.get("/cover-front.jpg", (_req, res) => {
+  const buf = getFrontCoverBuffer();
+  if (!buf) {
+    return res.status(404).end();
+  }
+  res.setHeader("Content-Type", "image/jpeg");
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  return res.send(buf);
+});
+
 // Explicit static file allowlist
+app.get("/beli", (_req, res) => {
+  res.sendFile(beliHtmlPath);
+});
+
+app.get("/beli.html", (_req, res) => {
+  res.sendFile(beliHtmlPath);
+});
+
+app.get("/beli.js", (_req, res) => {
+  res.type("application/javascript; charset=utf-8").sendFile(beliJsPath);
+});
+
 app.get("/reader.js", (_req, res) => {
   res.type("application/javascript; charset=utf-8").sendFile(readerJsPath);
 });
