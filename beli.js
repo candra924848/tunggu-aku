@@ -564,7 +564,7 @@ async function handleSaveSettings(event) {
   const rawUrl = String(form.elements.confirmUrl.value || "").trim();
 
   if (rawUrl && !safeHttpsUrl(rawUrl)) {
-    setNotice("err", "Tautan pembayaran/konfirmasi harus diawali dengan https://");
+    setNotice("err", "Tautan pemesanan/konfirmasi harus diawali dengan https://");
     render();
     return;
   }
@@ -582,7 +582,7 @@ async function handleSaveSettings(event) {
       updatedAt: serverTimestamp(),
     });
     await loadStoreSettings();
-    setNotice("ok", "Pengaturan harga dan pembayaran berhasil disimpan.");
+    setNotice("ok", "Pengaturan harga dan pemesanan berhasil disimpan.");
   } catch (err) {
     setNotice("err", friendlyFirestoreMessage(err));
   } finally {
@@ -824,7 +824,7 @@ function renderBuyerPanel() {
     renderSessionBar(hasApproved ? "Akses Aktif" : "Akun Pembeli", hasApproved ? "is-approved" : "is-pending"),
     renderNotice(),
     state.store.paymentInstructions
-      ? el("div", { class: "pay-info" }, el("strong", { text: "Instruksi pembayaran" }), state.store.paymentInstructions)
+      ? el("div", { class: "pay-info" }, el("strong", { text: "Instruksi pemesanan" }), state.store.paymentInstructions)
       : null,
     hasApproved
       ? el(
@@ -866,23 +866,24 @@ function renderBuyerPanel() {
         el(
           "label",
           { class: "field" },
-          el("span", { text: "Pembayaran lewat" }),
+          el("span", { text: "Pemesanan lewat" }),
           el(
             "select",
             { name: "paymentMethod" },
-            el("option", { value: "Instagram DM", text: "DM Instagram" })
+            el("option", { value: "Instagram DM", text: "DM Instagram" }),
+            el("option", { value: "WhatsApp", text: "WhatsApp" })
           )
         )
       ),
       el(
         "label",
         { class: "field" },
-        el("span", { text: "Username Instagram / catatan bukti bayar (opsional)" }),
+        el("span", { text: "Username Instagram / nomor WhatsApp / catatan (opsional)" }),
         el("textarea", {
           name: "note",
           rows: "2",
           maxlength: "400",
-          placeholder: "Contoh: sudah DM dari @username, transfer a.n. ...",
+          placeholder: "Contoh: sudah DM dari @username atau chat WhatsApp...",
         })
       ),
       el(
@@ -1122,12 +1123,12 @@ function renderAdminSettingsPanel() {
     el(
       "label",
       { class: "field" },
-      el("span", { text: "Instruksi pembayaran tambahan (opsional)" }),
+      el("span", { text: "Instruksi pemesanan tambahan (opsional)" }),
       el("textarea", {
         name: "paymentInstructions",
         rows: "3",
         maxlength: "1000",
-        placeholder: "Tulis detail pembayaran resmi Anda jika ingin ditampilkan kepada pembeli yang sudah login...",
+        placeholder: "Tulis detail pemesanan resmi Anda jika ingin ditampilkan kepada pembeli yang sudah login...",
         text: state.store.paymentInstructions || "",
       })
     ),

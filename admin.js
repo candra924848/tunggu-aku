@@ -627,7 +627,7 @@ function renderReadersTab() {
             type: "text",
             name: "note",
             maxlength: "300",
-            placeholder: "Contoh: Lunas via DM Instagram",
+            placeholder: "Contoh: Lunas via DM Instagram / WhatsApp",
           })
         )
       ),
@@ -956,7 +956,7 @@ function renderSettingsTab() {
     el(
       "label",
       { class: "field" },
-      el("span", { text: "Catatan / instruksi pembayaran tambahan (opsional)" }),
+      el("span", { text: "Catatan / instruksi pemesanan tambahan (opsional)" }),
       el("textarea", {
         name: "paymentInstructions",
         rows: "3",

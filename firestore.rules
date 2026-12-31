@@ -110,7 +110,7 @@ service cloud.firestore {
         || (
           isOwner(uid)
           && request.resource.data.uid == uid
-          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.email.lower() == request.auth.token.email.lower()
           && request.resource.data.status == 'pending'
           && validReaderFields(request.resource.data)
         );
@@ -153,7 +153,7 @@ service cloud.firestore {
 
       allow create: if isSignedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
         && request.resource.data.status == 'pending'
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
