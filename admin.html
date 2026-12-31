@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konsol Admin — Tunggu Aku di Periode Selanjutnya</title>
+<meta name="description" content="Konsol admin penulis untuk memberikan akses baca full dan mengelola pesanan novel Tunggu Aku di Periode Selanjutnya.">
+<meta name="theme-color" content="#140f2a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231c1747'/%3E%3Cstop offset='.65' stop-color='%237a3b6e'/%3E%3Cstop offset='1' stop-color='%23ef7b5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='40' r='13' fill='%23ffe2a8'/%3E%3Crect y='44' width='64' height='20' fill='%23150d26'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#110d24;
+  --card:#1a1533;
+  --card-2:#221c40;
+  --ink:#fff3d6;
+  --body:#c4b9d1;
+  --muted:#9f92b2;
+  --coral:#ef8a6c;
+  --gold:#f6c67a;
+  --line:rgba(255,243,214,.14);
+  --line-strong:rgba(255,243,214,.24);
+  --nav-h:3.5rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color:var(--ink);
+  font-family:"Poppins",system-ui,-apple-system,sans-serif;
+  line-height:1.6;
+  overflow-x:clip;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 12%,rgba(122,59,110,.34),transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 82%,rgba(239,123,92,.2),transparent 62%),
+    var(--bg);
+}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+a{color:inherit}
+
+nav{
+  position:sticky;
+  top:0;
+  z-index:20;
+  min-height:var(--nav-h);
+  background:rgba(20,15,42,.82);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  color:var(--ink);
+  display:flex;
+  gap:1rem;
+  align-items:center;
+  justify-content:space-between;
+  padding:.65rem 1.25rem;
+  font-size:.85rem;
+}
+.brand{
+  font-family:"Crimson Text",Georgia,serif;
+  font-style:italic;
+  font-weight:600;
+  font-size:1.15rem;
+  white-space:nowrap;
+  text-decoration:none;
+}
+.nav-right{display:flex;align-items:center;gap:.85rem;min-width:0}
+.nav-links{display:flex;gap:1rem;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{text-decoration:none;opacity:.85;white-space:nowrap}
+.nav-links a:hover,.nav-links a.is-current{opacity:1;color:var(--gold)}
+.nav-pill{
+  flex:0 0 auto;
+  background:transparent;
+  color:var(--ink);
+  border:1px solid rgba(255,243,214,.38);
+  border-radius:999px;
+  padding:.32rem .85rem;
+  font:inherit;
+  font-size:.78rem;
+  cursor:pointer;
+  white-space:nowrap;
+  text-decoration:none;
+  transition:background-color .2s ease,color .2s ease;
+}
+.nav-pill:hover,.nav-pill:focus-visible{background:var(--ink);color:#1c1747}
+
+.wrap{
+  max-width:960px;
+  margin:0 auto;
+  padding:clamp(1.6rem,4.5vw,3rem) 1.2rem 4rem;
+  display:grid;
+  gap:1.35rem;
+}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:clamp(1.35rem,3vw,2.1rem);
+  box-shadow:0 20px 52px rgba(0,0,0,.38);
+}
+.eyebrow{
+  font-size:.76rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--coral);
+  margin:0 0 .45rem;
+  font-weight:600;
+}
+h1,h2,h3{
+  font-family:"Crimson Text",Georgia,serif;
+  font-style:italic;
+  font-weight:600;
+  color:var(--ink);
+  margin:0 0 .35rem;
+  line-height:1.15;
+}
+h1{font-size:clamp(1.9rem,4vw,2.55rem)}
+h2{font-size:1.55rem}
+h3{font-size:1.3rem}
+.sub{
+  margin:0 0 1.2rem;
+  font-size:.9rem;
+  color:var(--body);
+  max-width:64ch;
+}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.notice-actions{margin-top:.65rem}
+.gsi-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:.65rem;
+  font-family:inherit;
+  font-size:.9rem;
+  font-weight:500;
+  color:#1f1f1f;
+  background:#fff;
+  border:1px solid #dadce0;
+  border-radius:999px;
+  padding:.66rem 1.35rem;
+  cursor:pointer;
+  text-decoration:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.18);
+  transition:background-color .15s ease,transform .15s ease;
+}
+.gsi-btn:hover,.gsi-btn:focus-visible{background:#f5f5f5;transform:translateY(-1px)}
+.gsi-btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-solid,.btn-ghost,.btn-approve,.btn-danger,.btn-mini,.filter-chip,.tab-btn{
+  font-family:inherit;
+  cursor:pointer;
+  border-radius:999px;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem;
+  transition:opacity .15s ease,background-color .15s ease,border-color .15s ease;
+}
+.btn-solid{
+  background:var(--ink);
+  color:#1c1747;
+  border:1px solid var(--ink);
+  padding:.62rem 1.28rem;
+  font-size:.86rem;
+  font-weight:600;
+}
+.btn-solid:hover,.btn-solid:focus-visible{background:#fff}
+.btn-solid:disabled,.btn-approve:disabled,.btn-danger:disabled,.btn-mini:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+  padding:.6rem 1.15rem;
+  font-size:.86rem;
+  font-weight:500;
+}
+.btn-ghost:hover,.btn-ghost:focus-visible{background:rgba(255,243,214,.08);border-color:rgba(255,243,214,.42)}
+.btn-approve{
+  background:#2d6a4f;
+  color:#fff;
+  border:1px solid #3c8c69;
+  padding:.4rem .95rem;
+  font-size:.8rem;
+  font-weight:500;
+}
+.btn-danger{
+  background:#a42424;
+  color:#fff;
+  border:1px solid #c93b3b;
+  padding:.34rem .85rem;
+  font-size:.76rem;
+}
+.btn-mini{
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--line-strong);
+  padding:.32rem .8rem;
+  font-size:.76rem;
+  white-space:nowrap;
+}
+.btn-mini:hover,.btn-mini:focus-visible{border-color:var(--coral);color:var(--coral)}
+.btn-delete-link{color:var(--coral)}
+
+.session-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.75rem;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:1rem;
+  margin-bottom:1.15rem;
+  border-bottom:1px solid var(--line);
+}
+.session-identity{display:flex;align-items:center;gap:.75rem;min-width:0}
+.session-avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  object-fit:cover;
+  flex:0 0 auto;
+  border:1px solid var(--line-strong);
+}
+.session-avatar.is-fallback{
+  display:grid;
+  place-items:center;
+  background:var(--card-2);
+  color:var(--gold);
+  font-weight:600;
+}
+.session-who{display:grid;gap:.08rem;min-width:0}
+.session-who strong{font-size:1rem;line-height:1.25;color:var(--ink)}
+.session-who span{font-size:.78rem;color:var(--muted);word-break:break-word}
+.session-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.75rem;
+  margin-bottom:1.2rem;
+}
+.stat-card{
+  background:var(--card-2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:.85rem 1rem;
+  display:grid;
+  gap:.1rem;
+}
+.stat-card span{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat-card strong{font-size:1.45rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat-card.is-ok strong{color:#95d5b2}
+.stat-card.is-warn strong{color:var(--gold)}
+
+.tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  border-bottom:1px solid var(--line);
+  padding-bottom:.85rem;
+  margin-bottom:1.15rem;
+}
+.tab-btn{
+  background:transparent;
+  color:var(--muted);
+  border:1px solid var(--line);
+  padding:.42rem 1rem;
+  font-size:.82rem;
+  font-weight:500;
+}
+.tab-btn.is-active{background:var(--ink);color:#1c1747;border-color:var(--ink)}
+
+.notice{
+  margin:0 0 1rem;
+  padding:.75rem 1rem;
+  border-radius:12px;
+  font-size:.84rem;
+  line-height:1.5;
+  border:1px solid var(--line);
+  background:var(--card-2);
+  color:var(--ink);
+}
+.notice.is-ok{border-color:#3c8c69;background:rgba(45,106,79,.24);color:#d8f3dc}
+.notice.is-err{border-color:#b5483a;background:rgba(181,72,58,.22);color:#fecaca}
+.notice.is-info{border-color:rgba(246,198,122,.45)}
+.notice a{color:var(--gold);font-weight:600}
+
+.grant-box{
+  background:var(--card-2);
+  border:1px solid var(--line-strong);
+  border-radius:16px;
+  padding:1.1rem 1.2rem;
+  margin-bottom:1.2rem;
+}
+.grant-box p{margin:0 0 .85rem;font-size:.83rem;color:var(--body)}
+.grant-box a{color:var(--gold)}
+.field-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.8rem;
+}
+.field{
+  display:grid;
+  gap:.32rem;
+  margin-bottom:.8rem;
+  font-size:.8rem;
+  color:var(--body);
+}
+.field input,.field textarea{
+  width:100%;
+  font-family:inherit;
+  font-size:.88rem;
+  color:var(--ink);
+  background:var(--card);
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  padding:.58rem .8rem;
+}
+.field textarea{resize:vertical;line-height:1.5}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.6rem;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:.9rem;
+}
+.search-input{
+  flex:1 1 220px;
+  min-width:180px;
+  font-family:inherit;
+  font-size:.85rem;
+  color:var(--ink);
+  background:var(--card-2);
+  border:1px solid var(--line-strong);
+  border-radius:999px;
+  padding:.46rem .95rem;
+}
+.filter-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.filter-chip{
+  background:var(--card-2);
+  color:var(--muted);
+  border:1px solid var(--line);
+  padding:.28rem .78rem;
+  font-size:.76rem;
+}
+.filter-chip.is-active{background:var(--coral);color:#1c1747;border-color:var(--coral);font-weight:600}
+
+.card-list{display:grid;gap:.75rem}
+.item-card{
+  background:var(--card-2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:1rem 1.15rem;
+  display:grid;
+  gap:.55rem;
+}
+.item-top{display:flex;gap:.75rem;justify-content:space-between;align-items:flex-start}
+.item-meta{font-size:.77rem;color:var(--muted);word-break:break-word}
+.uid-chip{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:.73rem;
+  color:var(--gold);
+}
+.item-note{
+  margin:0;
+  font-family:"Crimson Text",Georgia,serif;
+  font-style:italic;
+  font-size:1.03rem;
+  padding-left:.75rem;
+  border-left:2px solid var(--gold);
+  color:var(--ink);
+}
+.status-badge{
+  display:inline-flex;
+  align-items:center;
+  font-size:.72rem;
+  font-weight:600;
+  padding:.22rem .68rem;
+  border-radius:999px;
+  border:1px solid var(--line);
+  white-space:nowrap;
+}
+.status-badge.is-pending{color:var(--gold);border-color:rgba(246,198,122,.45);background:rgba(246,198,122,.12)}
+.status-badge.is-approved{color:#95d5b2;border-color:rgba(149,213,178,.45);background:rgba(45,106,79,.28)}
+.status-badge.is-rejected{color:#f5a398;border-color:rgba(239,138,108,.45);background:rgba(181,72,58,.24)}
+.confirm-inline{display:inline-flex;gap:.4rem;align-items:center}
+.empty{text-align:center;color:var(--muted);font-family:"Crimson Text",Georgia,serif;font-style:italic;font-size:1.05rem;padding:1.1rem .5rem;margin:0}
+footer{text-align:center;padding:1.5rem 1.5rem 2.5rem;color:var(--muted);font-size:.82rem}
+
+@media (max-width:720px){
+  .stats-row{grid-template-columns:1fr}
+  .field-grid{grid-template-columns:1fr}
+  .item-top{flex-direction:column}
+}
+@media (max-width:520px){
+  .brand{display:none}
+  .nav-right{width:100%;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Navigasi utama">
+  <a class="brand" href="/">Tunggu Aku…</a>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="/">Beranda</a>
+      <a href="/beli">Beli</a>
+      <a href="/admin" class="is-current" aria-current="page">Admin</a>
+    </div>
+    <a class="nav-pill" href="https://login-tunggu-aku.vercel.app/" target="_blank" rel="noopener noreferrer">Halaman Baca</a>
+  </div>
+</nav>
+
+<main class="wrap" id="adminApp">
+  <section class="panel">
+    <p class="eyebrow">Konsol Admin</p>
+    <h1>Kelola Akses Pembaca Full</h1>
+    <p class="sub">Memuat konsol admin…</p>
+  </section>
+</main>
+
+<footer>© 2026 Akimitsu (Chandra Purna Irawan). Seluruh hak cipta dilindungi.</footer>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>

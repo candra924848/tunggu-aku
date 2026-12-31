@@ -9,12 +9,10 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    // Ganti EMAIL_PENULIS_ANDA@gmail.com dengan alamat email Google Anda di Firebase Console,
-    // atau buat dokumen kosong di koleksi admins/{UID_ANDA}.
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        (request.auth.token.email == 'EMAIL_PENULIS_ANDA@gmail.com' &&
+        (request.auth.token.email == 'candra924848@gmail.com' &&
          request.auth.token.email_verified == true)
       );
     }
@@ -33,20 +31,89 @@ service cloud.firestore {
         && data.status in ['pending', 'approved', 'rejected'];
     }
 
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isEmailOwner(emailId) {
+      return isSignedIn() && request.auth.token.email is string && userEmail() == emailId;
+    }
+
+    function isAuthor() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && userEmail() == 'candra924848@gmail.com';
+    }
+
+    function validStatus(s) {
+      return s == 'pending' || s == 'approved' || s == 'rejected';
+    }
+
+    function validAccessRequestFields(data, emailId) {
+      return data.keys().hasAll(['email', 'name', 'message', 'status', 'requestedAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'uid', 'name', 'message', 'status', 'authorNote', 'fullAccess', 'requestedAt', 'updatedAt'])
+        && data.email is string
+        && data.email == emailId
+        && data.email.size() <= 254
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.message is string
+        && data.message.size() <= 240
+        && validStatus(data.status)
+        && data.requestedAt is string
+        && data.requestedAt.size() <= 40
+        && data.updatedAt is string
+        && data.updatedAt.size() <= 40
+        && (!('uid' in data) || data.uid == null || (data.uid is string && data.uid.size() <= 128))
+        && (!('authorNote' in data) || (data.authorNote is string && data.authorNote.size() <= 240))
+        && (!('fullAccess' in data) || data.fullAccess is bool);
+    }
+
+    match /accessRequests/{emailId} {
+      allow get: if isAuthor() || isAdmin() || isEmailOwner(emailId);
+      allow list: if isAuthor() || isAdmin();
+      allow create: if validAccessRequestFields(request.resource.data, emailId) && (
+        isAuthor() || isAdmin() || (
+          isEmailOwner(emailId)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.uid == request.auth.uid
+          && !('authorNote' in request.resource.data)
+          && (!('fullAccess' in request.resource.data) || request.resource.data.fullAccess == false)
+        )
+      );
+      allow update: if validAccessRequestFields(request.resource.data, emailId) && (
+        isAuthor() || isAdmin() || (
+          isEmailOwner(emailId)
+          && resource.data.status == 'rejected'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.uid == request.auth.uid
+          && !('authorNote' in request.resource.data)
+          && (!('fullAccess' in request.resource.data) || request.resource.data.fullAccess == false)
+          && request.resource.data.email == resource.data.email
+        )
+      );
+      allow delete: if isAuthor() || isAdmin() || (isEmailOwner(emailId) && resource.data.status == 'pending');
+    }
+
     match /admins/{uid} {
       allow get: if isOwner(uid) || isAdmin();
-      allow list, write: if false;
+      allow list, write: if isAdmin();
     }
 
     match /readers/{uid} {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
 
-      allow create: if isOwner(uid)
-        && request.resource.data.uid == uid
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.status == 'pending'
-        && validReaderFields(request.resource.data);
+      allow create: if (isAdmin() && validReaderFields(request.resource.data))
+        || (
+          isOwner(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.status == 'pending'
+          && validReaderFields(request.resource.data)
+        );
 
       allow update: if isAdmin() && validReaderFields(request.resource.data)
         || (
@@ -126,7 +193,7 @@ service cloud.firestore {
     }
 
     match /{document=**} {
-      allow read, write: if false;
+      allow read, write: if isAdmin();
     }
   }
 }

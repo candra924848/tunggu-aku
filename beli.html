@@ -441,6 +441,7 @@ nav{
   border-radius:999px;
   padding:.66rem 1.35rem;
   cursor:pointer;
+  text-decoration:none;
   box-shadow:0 1px 2px rgba(0,0,0,.18);
   transition:background-color .15s ease,transform .15s ease;
 }
@@ -646,7 +647,9 @@ nav{
 }
 .confirm-inline{display:inline-flex;gap:.4rem;align-items:center}
 .empty{text-align:center;color:var(--muted);font-family:"Crimson Text",Georgia,serif;font-style:italic;font-size:1.05rem;padding:1rem .5rem;margin:0}
-footer{text-align:center;padding:1.5rem 1.5rem 2.5rem;color:var(--muted);font-size:.88rem}
+footer{text-align:center;padding:1.5rem 1.5rem 2.5rem;color:var(--muted);font-size:.88rem;display:grid;gap:.4rem;justify-items:center}
+.footer-link{color:var(--muted);font-size:.78rem;text-decoration:none;border-bottom:1px dashed var(--line-strong);padding-bottom:1px}
+.footer-link:hover,.footer-link:focus-visible{color:var(--gold);border-color:var(--gold)}
 
 @media (max-width:780px){
   .buy-card{grid-template-columns:1fr}
@@ -691,7 +694,10 @@ footer{text-align:center;padding:1.5rem 1.5rem 2.5rem;color:var(--muted);font-si
   </div>
 </main>
 
-<footer>© 2026 Akimitsu (Chandra Purna Irawan). Seluruh hak cipta dilindungi.</footer>
+<footer>
+  <span>© 2026 Akimitsu (Chandra Purna Irawan). Seluruh hak cipta dilindungi.</span>
+  <a class="footer-link" href="/admin">Konsol Admin</a>
+</footer>
 <script type="module" src="/beli.js"></script>
 </body>
 </html>

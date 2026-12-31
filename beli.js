@@ -273,6 +273,9 @@ function friendlyAuthError(err) {
   if (code === "auth/unauthorized-domain") {
     return `Domain "${window.location.hostname}" belum diizinkan di Firebase Console. Buka Authentication → Settings → Authorized domains → Add domain, lalu tambahkan domain tersebut.`;
   }
+  if (code === "auth/user-disabled") {
+    return "Akun Google ini sedang dinonaktifkan (disabled) di Firebase Authentication. Buka Firebase Console → Authentication → Users, cari email akun Anda, klik ikon tiga titik (⋮), lalu pilih Enable account.";
+  }
   return err?.message || "Gagal masuk dengan akun Google.";
 }
 
@@ -434,6 +437,7 @@ async function handleGoogleSignIn(event) {
     console.error("Google Sign-In error:", err);
     setNotice("err", friendlyAuthError(err), {
       unauthorizedDomain: err?.code === "auth/unauthorized-domain" ? window.location.hostname : "",
+      userDisabled: err?.code === "auth/user-disabled",
     });
   } finally {
     state.busy = false;
@@ -611,6 +615,7 @@ async function handleSaveSettings(event) {
 function renderNotice() {
   if (!state.notice) return null;
   const domain = state.notice.unauthorizedDomain;
+  const userDisabled = Boolean(state.notice.userDisabled);
   return el(
     "div",
     {
@@ -642,6 +647,19 @@ function renderNotice() {
             target: "_blank",
             rel: "noopener noreferrer",
             text: "Buka Pengaturan Firebase →",
+          })
+        )
+      : null,
+    userDisabled
+      ? el(
+          "div",
+          { class: "actions", style: "margin-top:.65rem" },
+          el("a", {
+            class: "btn-mini",
+            href: `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/users`,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: "Buka Daftar Users Firebase →",
           })
         )
       : null
@@ -872,7 +890,9 @@ function renderPaymentPanel() {
           el(
             "li",
             null,
-            "Masuk dengan akun Google di bawah ini untuk mencatat konfirmasi pembelian agar akses baca Anda segera diaktifkan."
+            "Setelah bukti pembayaran dikirim, tekan tombol ",
+            el("strong", { text: "Menuju Halaman Baca" }),
+            " di bawah untuk membuka halaman pembaca novel."
           )
         )
       )
@@ -911,40 +931,32 @@ function renderSessionBar(badgeText, badgeClass) {
 }
 
 function renderAuthSection() {
-  if (!state.authReady) {
-    return el("section", { class: "auth-panel" }, el("p", { class: "empty", text: "Memeriksa sesi Google..." }));
-  }
-
   if (!state.user) {
     return el(
       "section",
       { class: "auth-panel" },
-      renderNotice(),
-      el("h2", { text: "Masuk dengan akun Google untuk membaca" }),
+      el("h2", { text: "Menuju Halaman Baca" }),
       el("p", {
         class: "auth-sub",
-        text: "Setelah menghubungi Instagram untuk membeli, masuk dengan akun Google Anda di bawah ini agar penulis dapat mengaktifkan akses baca novel Anda.",
+        text: "Setelah menghubungi Instagram untuk membeli atau melakukan pembayaran, tekan tombol di bawah untuk langsung menuju halaman baca novel.",
       }),
       el(
         "div",
         { class: "actions" },
         el(
-          "button",
+          "a",
           {
-            type: "button",
-            class: "gsi-btn",
-            disabled: state.busy,
-            onClick: handleGoogleSignIn,
-          },
-          createGoogleLogoSvg(),
-          el("span", { text: state.busy ? "Menghubungkan..." : "Masuk dengan Google" })
+            class: "btn-solid",
+            href: LOGIN_URL,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: "Menuju Halaman Baca →",
+          }
         ),
         el("a", {
           class: "btn-ghost",
-          href: LOGIN_URL,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          text: "Sudah punya akses? Masuk →",
+          href: "/",
+          text: "Kembali ke Beranda",
         })
       )
     );

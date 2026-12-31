@@ -15,6 +15,8 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "candra924848@gmail.com").trim()
 const indexHtmlPath = path.join(__dirname, "index.html");
 const beliHtmlPath = path.join(__dirname, "beli.html");
 const beliJsPath = path.join(__dirname, "beli.js");
+const adminHtmlPath = path.join(__dirname, "admin.html");
+const adminJsPath = path.join(__dirname, "admin.js");
 const readerJsPath = path.join(__dirname, "reader.js");
 const firebaseConfigJsPath = path.join(__dirname, "firebase-config.js");
 const qrisImagePath = path.join(
@@ -114,6 +116,18 @@ app.get("/beli.html", (_req, res) => {
 
 app.get("/beli.js", (_req, res) => {
   res.type("application/javascript; charset=utf-8").sendFile(beliJsPath);
+});
+
+app.get("/admin", (_req, res) => {
+  res.sendFile(adminHtmlPath);
+});
+
+app.get("/admin.html", (_req, res) => {
+  res.sendFile(adminHtmlPath);
+});
+
+app.get("/admin.js", (_req, res) => {
+  res.type("application/javascript; charset=utf-8").sendFile(adminJsPath);
 });
 
 app.get("/reader.js", (_req, res) => {
