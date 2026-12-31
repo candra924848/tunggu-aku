@@ -19,13 +19,6 @@ const adminHtmlPath = path.join(__dirname, "admin.html");
 const adminJsPath = path.join(__dirname, "admin.js");
 const readerJsPath = path.join(__dirname, "reader.js");
 const firebaseConfigJsPath = path.join(__dirname, "firebase-config.js");
-const qrisImagePath = path.join(
-  __dirname,
-  "public",
-  "assets",
-  "aistudio",
-  "WhatsApp_Image_2026-12-31_at_17.42.32_0d4edad4.jpeg"
-);
 
 let cachedFrontCover = null;
 function getFrontCoverBuffer() {
@@ -93,18 +86,6 @@ app.get("/cover-front.jpg", (_req, res) => {
   return res.send(buf);
 });
 
-// Serves the official QRIS payment image uploaded by the author
-function sendQrisImage(_req, res) {
-  if (!fs.existsSync(qrisImagePath)) {
-    return res.status(404).end();
-  }
-  res.setHeader("Content-Type", "image/jpeg");
-  res.setHeader("Cache-Control", "public, max-age=86400");
-  return res.sendFile(qrisImagePath);
-}
-app.get("/qris.jpg", sendQrisImage);
-app.get("/assets/aistudio/WhatsApp_Image_2026-12-31_at_17.42.32_0d4edad4.jpeg", sendQrisImage);
-
 // Explicit static file allowlist
 app.get("/beli", (_req, res) => {
   res.sendFile(beliHtmlPath);
@@ -137,6 +118,52 @@ app.get("/reader.js", (_req, res) => {
 app.get("/firebase-config.js", (_req, res) => {
   res.type("application/javascript; charset=utf-8").sendFile(firebaseConfigJsPath);
 });
+
+app.get("/robots.txt", (req, res) => {
+  const origin = getRequestOrigin(req);
+  res
+    .type("text/plain; charset=utf-8")
+    .send(
+      [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin",
+        "Disallow: /api/",
+        `Sitemap: ${origin}/sitemap.xml`,
+      ].join("\n")
+    );
+});
+
+app.get("/sitemap.xml", (req, res) => {
+  const origin = getRequestOrigin(req);
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${origin}/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${origin}/beli</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>`;
+  res.type("application/xml; charset=utf-8").send(xml);
+});
+
+function getRequestOrigin(req) {
+  const envUrl = (process.env.APP_URL || "").trim().replace(/\/+$/, "");
+  if (/^https?:\/\/[^\s]+$/i.test(envUrl)) return envUrl;
+  const proto = String(req.headers["x-forwarded-proto"] || req.protocol || "https")
+    .split(",")[0]
+    .trim();
+  const host = String(req.headers["x-forwarded-host"] || req.get("host") || "localhost:3000")
+    .split(",")[0]
+    .trim()
+    .replace(/[<>"'\s]/g, "");
+  return `${proto === "http" ? "http" : "https"}://${host}`;
+}
 
 app.get("/", (_req, res) => {
   res.sendFile(indexHtmlPath);

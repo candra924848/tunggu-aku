@@ -627,7 +627,7 @@ function renderReadersTab() {
             type: "text",
             name: "note",
             maxlength: "300",
-            placeholder: "Contoh: Lunas QRIS / DM Instagram",
+            placeholder: "Contoh: Lunas via DM Instagram",
           })
         )
       ),
