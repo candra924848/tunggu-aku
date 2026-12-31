@@ -32,6 +32,10 @@ const EXTRA_IG_ACCOUNTS = [
   { handle: "candraeveryone", url: "https://www.instagram.com/candraeveryone?dmpr=cnhwYmlkbGZqY3Zz" },
   { handle: "chandraeveyone", url: "https://www.instagram.com/chandraeveyone/" },
 ];
+const ACCOUNT_NUMBER = "901721034690";
+const QRIS_IMAGE_PATH = "/qris.jpg";
+const QRIS_MERCHANT = "AKIMITSU WRITING - ART";
+const QRIS_NMID = "ID1026678806856";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -106,11 +110,13 @@ const state = {
   orderFilter: "all",
   confirmDeleteOrderId: null,
   copyFeedback: "",
+  payCopyFeedback: "",
   notice: null,
   busy: false,
 };
 
 let copyTimer = null;
+let payCopyTimer = null;
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -290,6 +296,21 @@ async function copyInstagramHandle(handle) {
   if (copyTimer) clearTimeout(copyTimer);
   copyTimer = setTimeout(() => {
     state.copyFeedback = "";
+    render();
+  }, 2600);
+}
+
+async function copyAccountValue(value, label) {
+  try {
+    await navigator.clipboard.writeText(value);
+    state.payCopyFeedback = `${label} ${value} tersalin!`;
+  } catch {
+    state.payCopyFeedback = `Salin manual ${label}: ${value}`;
+  }
+  render();
+  if (payCopyTimer) clearTimeout(payCopyTimer);
+  payCopyTimer = setTimeout(() => {
+    state.payCopyFeedback = "";
     render();
   }, 2600);
 }
@@ -729,6 +750,136 @@ function renderBuyCard() {
   );
 }
 
+function renderPaymentPanel() {
+  const priceNumber = Number(state.store.onlinePrice) > 0 ? Math.round(Number(state.store.onlinePrice)) : 108000;
+  const priceText = formatRupiahCard(priceNumber);
+
+  return el(
+    "section",
+    { class: "pay-panel", id: "pembayaran", "aria-label": "Pembayaran QRIS dan Rekening" },
+    el(
+      "div",
+      { class: "pay-panel-head" },
+      el("h2", { text: "Pembayaran via QRIS & Rekening" }),
+      el("p", {
+        text: "Silakan bayar sesuai nominal menggunakan QRIS di bawah ini atau ke nomor rekening resmi penulis.",
+      })
+    ),
+    el(
+      "div",
+      { class: "pay-grid" },
+      el(
+        "div",
+        { class: "qris-col" },
+        el(
+          "a",
+          {
+            class: "qris-frame",
+            href: QRIS_IMAGE_PATH,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            "aria-label": `Perbesar QRIS ${QRIS_MERCHANT}`,
+          },
+          el("img", {
+            class: "qris-img",
+            src: QRIS_IMAGE_PATH,
+            alt: `QRIS ${QRIS_MERCHANT} NMID ${QRIS_NMID}`,
+          })
+        ),
+        el(
+          "div",
+          { class: "qris-meta" },
+          el("strong", { text: QRIS_MERCHANT }),
+          el("span", { text: `NMID: ${QRIS_NMID}` })
+        ),
+        el(
+          "a",
+          {
+            class: "btn-mini",
+            href: QRIS_IMAGE_PATH,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          iconExternal(),
+          el("span", { text: "Perbesar / Unduh QRIS" })
+        )
+      ),
+      el(
+        "div",
+        { class: "pay-details" },
+        el(
+          "div",
+          { class: "acct-card" },
+          el("span", { class: "acct-label", text: "Nominal Pembayaran" }),
+          el(
+            "div",
+            { class: "acct-row" },
+            el("span", { class: "acct-price", text: priceText }),
+            el(
+              "button",
+              {
+                type: "button",
+                class: "btn-mini",
+                onClick: () => copyAccountValue(String(priceNumber), "Nominal"),
+              },
+              iconCopy(),
+              el("span", { text: "Salin Nominal" })
+            )
+          )
+        ),
+        el(
+          "div",
+          { class: "acct-card" },
+          el("span", { class: "acct-label", text: "Nomor Rekening" }),
+          el(
+            "div",
+            { class: "acct-row" },
+            el("span", { class: "acct-num", text: ACCOUNT_NUMBER }),
+            el(
+              "button",
+              {
+                type: "button",
+                class: "btn-mini",
+                onClick: () => copyAccountValue(ACCOUNT_NUMBER, "Nomor rekening"),
+              },
+              iconCopy(),
+              el("span", { text: "Salin Nomor" })
+            )
+          )
+        ),
+        el("div", { class: "pay-copy-feedback", role: "status", text: state.payCopyFeedback }),
+        el(
+          "ol",
+          { class: "pay-steps" },
+          el(
+            "li",
+            null,
+            "Scan QRIS ",
+            el("strong", { text: QRIS_MERCHANT }),
+            " dari aplikasi bank/e-wallet berlogo QRIS, atau transfer ke nomor rekening ",
+            el("strong", { text: ACCOUNT_NUMBER }),
+            "."
+          ),
+          el(
+            "li",
+            null,
+            "Simpan bukti transfer, lalu kirim melalui DM Instagram ",
+            el("strong", { text: `@${PRIMARY_IG}` }),
+            " / ",
+            el("strong", { text: "@candraeveryone" }),
+            "."
+          ),
+          el(
+            "li",
+            null,
+            "Masuk dengan akun Google di bawah ini untuk mencatat konfirmasi pembelian agar akses baca Anda segera diaktifkan."
+          )
+        )
+      )
+    )
+  );
+}
+
 function renderSessionBar(badgeText, badgeClass) {
   return el(
     "div",
@@ -860,9 +1011,9 @@ function renderBuyerPanel() {
           el(
             "select",
             { name: "paymentMethod" },
-            el("option", { value: "Instagram DM", text: "DM Instagram" }),
-            el("option", { value: "Transfer Bank", text: "Transfer Bank" }),
-            el("option", { value: "E-Wallet / QRIS", text: "E-Wallet / QRIS" })
+            el("option", { value: "QRIS", text: "QRIS (AKIMITSU WRITING - ART)" }),
+            el("option", { value: "Transfer Rekening", text: `Transfer Rekening (${ACCOUNT_NUMBER})` }),
+            el("option", { value: "Instagram DM", text: "DM Instagram" })
           )
         )
       ),
@@ -1178,6 +1329,7 @@ function render() {
   if (!mount) return;
   mount.textContent = "";
   mount.appendChild(renderBuyCard());
+  mount.appendChild(renderPaymentPanel());
   mount.appendChild(renderAuthSection());
 }
 

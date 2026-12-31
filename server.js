@@ -17,6 +17,13 @@ const beliHtmlPath = path.join(__dirname, "beli.html");
 const beliJsPath = path.join(__dirname, "beli.js");
 const readerJsPath = path.join(__dirname, "reader.js");
 const firebaseConfigJsPath = path.join(__dirname, "firebase-config.js");
+const qrisImagePath = path.join(
+  __dirname,
+  "public",
+  "assets",
+  "aistudio",
+  "WhatsApp_Image_2026-12-31_at_17.42.32_0d4edad4.jpeg"
+);
 
 let cachedFrontCover = null;
 function getFrontCoverBuffer() {
@@ -83,6 +90,18 @@ app.get("/cover-front.jpg", (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=86400");
   return res.send(buf);
 });
+
+// Serves the official QRIS payment image uploaded by the author
+function sendQrisImage(_req, res) {
+  if (!fs.existsSync(qrisImagePath)) {
+    return res.status(404).end();
+  }
+  res.setHeader("Content-Type", "image/jpeg");
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  return res.sendFile(qrisImagePath);
+}
+app.get("/qris.jpg", sendQrisImage);
+app.get("/assets/aistudio/WhatsApp_Image_2026-12-31_at_17.42.32_0d4edad4.jpeg", sendQrisImage);
 
 // Explicit static file allowlist
 app.get("/beli", (_req, res) => {
