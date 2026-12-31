@@ -222,8 +222,8 @@ function createGoogleLogoSvg() {
   ]);
 }
 
-function setNotice(type, text) {
-  state.notice = text ? { type, text } : null;
+function setNotice(type, text, extra = {}) {
+  state.notice = text ? { type, text, ...extra } : null;
 }
 
 function formatRupiahCard(amount) {
@@ -265,7 +265,7 @@ function friendlyAuthError(err) {
     return "Login Google belum diaktifkan di Firebase Console.";
   }
   if (code === "auth/unauthorized-domain") {
-    return `Domain ${window.location.hostname} belum ditambahkan ke Authorized domains di Firebase Console.`;
+    return `Domain "${window.location.hostname}" belum diizinkan di Firebase Console. Buka Authentication → Settings → Authorized domains → Add domain, lalu tambahkan domain tersebut.`;
   }
   return err?.message || "Gagal masuk dengan akun Google.";
 }
@@ -399,14 +399,21 @@ async function syncAuthData() {
   else await loadMyOrders();
 }
 
-async function handleGoogleSignIn() {
+async function handleGoogleSignIn(event) {
+  if (state.busy) return;
+  const btn = event?.currentTarget;
+  const labelNode = btn?.querySelector("span");
   state.busy = true;
+  if (btn) btn.disabled = true;
+  if (labelNode) labelNode.textContent = "Menghubungkan...";
   setNotice(null);
-  render();
   try {
     await signInWithPopup(auth, googleProvider);
   } catch (err) {
-    setNotice("err", friendlyAuthError(err));
+    console.error("Google Sign-In error:", err);
+    setNotice("err", friendlyAuthError(err), {
+      unauthorizedDomain: err?.code === "auth/unauthorized-domain" ? window.location.hostname : "",
+    });
   } finally {
     state.busy = false;
     render();
@@ -582,11 +589,42 @@ async function handleSaveSettings(event) {
 
 function renderNotice() {
   if (!state.notice) return null;
-  return el("div", {
-    class: `notice is-${state.notice.type}`,
-    role: state.notice.type === "err" ? "alert" : "status",
-    text: state.notice.text,
-  });
+  const domain = state.notice.unauthorizedDomain;
+  return el(
+    "div",
+    {
+      class: `notice is-${state.notice.type}`,
+      role: state.notice.type === "err" ? "alert" : "status",
+    },
+    el("div", { text: state.notice.text }),
+    domain
+      ? el(
+          "div",
+          { class: "actions", style: "margin-top:.65rem" },
+          el("button", {
+            type: "button",
+            class: "btn-mini",
+            text: "Salin Domain",
+            onClick: async (e) => {
+              const btn = e.currentTarget;
+              try {
+                await navigator.clipboard.writeText(domain);
+                btn.textContent = "Domain Tersalin!";
+              } catch {
+                btn.textContent = domain;
+              }
+            },
+          }),
+          el("a", {
+            class: "btn-mini",
+            href: `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: "Buka Pengaturan Firebase →",
+          })
+        )
+      : null
+  );
 }
 
 function renderBuyCard() {
