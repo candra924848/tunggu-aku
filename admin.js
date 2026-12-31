@@ -42,13 +42,14 @@ const state = {
   authReady: false,
   user: null,
   isAdmin: false,
-  tab: "readers", // "readers" | "orders" | "settings"
+  tab: "orders", // "orders" | "readers" | "settings"
   readers: [],
   orders: [],
   store: { ...DEFAULT_STORE },
   readerFilter: "all",
   readerSearch: "",
   orderFilter: "all",
+  orderSearch: "",
   confirmDeleteReaderId: null,
   confirmDeleteOrderId: null,
   notice: null,
@@ -249,8 +250,96 @@ async function loadAllAdminData() {
       .catch(() => {}),
   ]);
   if (errors.length > 0) {
-    setNotice("err", errors[0]);
+    const isPerm = errors.some((m) => m.includes("Akses database belum diizinkan"));
+    setNotice("err", errors[0], { permissionDenied: isPerm });
   }
+}
+
+async function copyTextValue(text, label, btn) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = `${label} Tersalin!`;
+      setTimeout(() => {
+        btn.textContent = prev;
+      }, 1800);
+    }
+  } catch {
+    setNotice("info", `Salin manual ${label}: ${text}`);
+    render();
+  }
+}
+
+function csvCell(val) {
+  const str = String(val ?? "").replace(/\r?\n/g, " ");
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function exportOrdersCsv(list) {
+  const rows = [
+    ["Tanggal", "Nama", "Email", "UID", "Metode Pemesanan", "Paket", "Harga", "Status", "Catatan"],
+    ...list.map((o) => [
+      formatDate(o.createdAt),
+      o.name || "",
+      o.email || "",
+      o.uid || "",
+      o.paymentMethod || "",
+      o.packageName || "Edisi lengkap",
+      o.price ?? 108000,
+      statusLabel(o.status),
+      o.note || "",
+    ]),
+  ];
+  const csv = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "konfirmasi-pembelian.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function renderDbShortcuts() {
+  const base = `https://console.firebase.google.com/project/${firebaseConfig.projectId}`;
+  return el(
+    "div",
+    { class: "db-bar", "aria-label": "Pintasan Database Firebase" },
+    el("span", { class: "db-bar-label", text: `Database (${firebaseConfig.projectId}):` }),
+    el("a", {
+      class: "btn-mini",
+      href: `${base}/firestore/databases/-default-/data/~2Forders`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      text: "Tabel orders ↗",
+    }),
+    el("a", {
+      class: "btn-mini",
+      href: `${base}/firestore/databases/-default-/data/~2Freaders`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      text: "Tabel readers ↗",
+    }),
+    el("a", {
+      class: "btn-mini",
+      href: `${base}/firestore/rules`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      text: "Firestore Rules ↗",
+    }),
+    el("a", {
+      class: "btn-mini",
+      href: `${base}/authentication/users`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      text: "Users Auth ↗",
+    })
+  );
 }
 
 async function handleGoogleSignIn(event) {
@@ -500,6 +589,7 @@ function renderNotice() {
   if (!state.notice) return null;
   const domain = state.notice.unauthorizedDomain;
   const userDisabled = Boolean(state.notice.userDisabled);
+  const permissionDenied = Boolean(state.notice.permissionDenied);
   return el(
     "div",
     {
@@ -544,6 +634,19 @@ function renderNotice() {
             target: "_blank",
             rel: "noopener noreferrer",
             text: "Buka Daftar Users Firebase →",
+          })
+        )
+      : null,
+    permissionDenied
+      ? el(
+          "div",
+          { class: "actions notice-actions" },
+          el("a", {
+            class: "btn-mini",
+            href: `https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/rules`,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: "Buka Firestore Rules →",
           })
         )
       : null
@@ -792,12 +895,55 @@ function renderOrdersTab() {
     approved: state.orders.filter((o) => o.status === "approved").length,
     rejected: state.orders.filter((o) => o.status === "rejected").length,
   };
-  const filtered =
-    state.orderFilter === "all" ? state.orders : state.orders.filter((o) => o.status === state.orderFilter);
+  const q = state.orderSearch.trim().toLowerCase();
+  const filtered = state.orders.filter((o) => {
+    if (state.orderFilter !== "all" && o.status !== state.orderFilter) return false;
+    if (!q) return true;
+    return [o.name, o.email, o.uid, o.paymentMethod, o.note].some((v) => String(v || "").toLowerCase().includes(q));
+  });
 
   return el(
     "div",
     null,
+    el(
+      "div",
+      { class: "toolbar" },
+      el("input", {
+        type: "search",
+        class: "search-input",
+        "data-order-search": "true",
+        placeholder: "Cari nama, email, metode (IG/WA), catatan, atau UID...",
+        value: state.orderSearch,
+        onInput: (e) => {
+          state.orderSearch = e.currentTarget.value;
+          render();
+        },
+      }),
+      el(
+        "div",
+        { class: "actions" },
+        el("button", {
+          type: "button",
+          class: "btn-mini",
+          disabled: filtered.length === 0,
+          text: "Unduh CSV",
+          onClick: () => exportOrdersCsv(filtered),
+        }),
+        el("button", {
+          type: "button",
+          class: "btn-mini",
+          disabled: state.busy,
+          text: "Muat Ulang",
+          onClick: async () => {
+            state.busy = true;
+            render();
+            await loadAllAdminData();
+            state.busy = false;
+            render();
+          },
+        })
+      )
+    ),
     el(
       "div",
       { class: "toolbar" },
@@ -820,23 +966,10 @@ function renderOrdersTab() {
             },
           })
         )
-      ),
-      el("button", {
-        type: "button",
-        class: "btn-mini",
-        disabled: state.busy,
-        text: "Muat Ulang",
-        onClick: async () => {
-          state.busy = true;
-          render();
-          await loadAllAdminData();
-          state.busy = false;
-          render();
-        },
-      })
+      )
     ),
     filtered.length === 0
-      ? el("p", { class: "empty", text: "Belum ada pesanan pada kategori ini." })
+      ? el("p", { class: "empty", text: "Belum ada konfirmasi pembelian pada filter ini." })
       : el(
           "div",
           { class: "card-list" },
@@ -855,8 +988,14 @@ function renderOrdersTab() {
                   el(
                     "div",
                     null,
-                    el("strong", { text: o.name || "Pembeli" }),
+                    el(
+                      "div",
+                      { class: "meta-inline" },
+                      el("strong", { text: o.name || "Pembeli" }),
+                      o.paymentMethod ? el("span", { class: "method-chip", text: o.paymentMethod }) : null
+                    ),
                     el("div", { class: "item-meta", text: o.email || "—" }),
+                    o.uid ? el("div", { class: "item-meta uid-chip", text: `UID: ${o.uid}` }) : null,
                     el("div", {
                       class: "item-meta",
                       text: `${o.packageName || "Edisi lengkap"} • ${formatRupiah(o.price)} • ${formatDate(o.createdAt)}`,
@@ -885,6 +1024,22 @@ function renderOrdersTab() {
                       disabled: state.busy,
                       text: "Tolak",
                       onClick: () => handleRejectOrder(o.id),
+                    })
+                  : null,
+                o.email
+                  ? el("button", {
+                      type: "button",
+                      class: "btn-mini",
+                      text: "Salin Email",
+                      onClick: (e) => copyTextValue(o.email, "Email", e.currentTarget),
+                    })
+                  : null,
+                o.uid
+                  ? el("button", {
+                      type: "button",
+                      class: "btn-mini",
+                      text: "Salin UID",
+                      onClick: (e) => copyTextValue(o.uid, "UID", e.currentTarget),
                     })
                   : null,
                 confirming
@@ -980,8 +1135,9 @@ function renderSettingsTab() {
 function render() {
   const mount = document.getElementById("adminApp");
   if (!mount) return;
-  const activeSearch = document.activeElement?.getAttribute?.("data-reader-search") === "true";
-  const caretPos = activeSearch ? document.activeElement.selectionStart : null;
+  const activeReaderSearch = document.activeElement?.getAttribute?.("data-reader-search") === "true";
+  const activeOrderSearch = document.activeElement?.getAttribute?.("data-order-search") === "true";
+  const caretPos = activeReaderSearch || activeOrderSearch ? document.activeElement.selectionStart : null;
   mount.textContent = "";
 
   if (!state.authReady) {
@@ -996,11 +1152,11 @@ function render() {
       el(
         "section",
         { class: "panel" },
-        el("p", { class: "eyebrow", text: "Konsol Admin" }),
-        el("h1", { text: "Kelola Akses Pembaca Full" }),
+        el("p", { class: "eyebrow", text: "Konsol Database Admin" }),
+        el("h1", { text: "Konfirmasi Pembelian & Akses Pembaca" }),
         el("p", {
           class: "sub",
-          text: "Masuk dengan akun Google penulis untuk memberikan akses baca full kepada pembeli, mencabut akses, atau mengelola pesanan masuk.",
+          text: "Masuk dengan akun Google admin untuk mengakses database konfirmasi pembelian, mengunduh CSV, dan memberikan akses baca full.",
         }),
         renderNotice(),
         el(
@@ -1135,9 +1291,21 @@ function render() {
           el("strong", { text: String(pendingOrdersCount) })
         )
       ),
+      renderDbShortcuts(),
       el(
         "div",
         { class: "tabs", role: "tablist" },
+        el("button", {
+          type: "button",
+          role: "tab",
+          "aria-selected": String(state.tab === "orders"),
+          class: `tab-btn${state.tab === "orders" ? " is-active" : ""}`,
+          text: `Konfirmasi Pembelian (${pendingOrdersCount})`,
+          onClick: () => {
+            state.tab = "orders";
+            render();
+          },
+        }),
         el("button", {
           type: "button",
           role: "tab",
@@ -1146,17 +1314,6 @@ function render() {
           text: `Akses Baca Full (${approvedReadersCount})`,
           onClick: () => {
             state.tab = "readers";
-            render();
-          },
-        }),
-        el("button", {
-          type: "button",
-          role: "tab",
-          "aria-selected": String(state.tab === "orders"),
-          class: `tab-btn${state.tab === "orders" ? " is-active" : ""}`,
-          text: `Pesanan Masuk (${pendingOrdersCount})`,
-          onClick: () => {
-            state.tab = "orders";
             render();
           },
         }),
@@ -1173,15 +1330,16 @@ function render() {
         })
       ),
       renderNotice(),
-      state.tab === "readers"
-        ? renderReadersTab()
-        : state.tab === "orders"
-          ? renderOrdersTab()
+      state.tab === "orders"
+        ? renderOrdersTab()
+        : state.tab === "readers"
+          ? renderReadersTab()
           : renderSettingsTab()
     )
   );
-  if (activeSearch) {
-    const nextSearch = mount.querySelector("[data-reader-search]");
+  if (activeReaderSearch || activeOrderSearch) {
+    const sel = activeOrderSearch ? "[data-order-search]" : "[data-reader-search]";
+    const nextSearch = mount.querySelector(sel);
     if (nextSearch) {
       nextSearch.focus();
       if (caretPos !== null) nextSearch.setSelectionRange(caretPos, caretPos);

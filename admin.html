@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Konsol Admin — Tunggu Aku di Periode Selanjutnya</title>
-<meta name="description" content="Konsol admin penulis untuk memberikan akses baca full dan mengelola pesanan novel Tunggu Aku di Periode Selanjutnya.">
+<title>Konsol Database Admin — Konfirmasi Pembelian Novel</title>
+<meta name="description" content="Konsol database admin penulis untuk mengakses konfirmasi pembelian, mengelola akses baca full, dan membuka data Firestore novel Tunggu Aku di Periode Selanjutnya.">
 <meta name="theme-color" content="#140f2a">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231c1747'/%3E%3Cstop offset='.65' stop-color='%237a3b6e'/%3E%3Cstop offset='1' stop-color='%23ef7b5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='40' r='13' fill='%23ffe2a8'/%3E%3Crect y='44' width='64' height='20' fill='%23150d26'/%3E%3C/svg%3E">
@@ -361,6 +361,37 @@ h3{font-size:1.3rem}
 }
 .item-top{display:flex;gap:.75rem;justify-content:space-between;align-items:flex-start}
 .item-meta{font-size:.77rem;color:var(--muted);word-break:break-word}
+.db-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  align-items:center;
+  padding:.75rem .95rem;
+  margin-bottom:1.15rem;
+  border-radius:14px;
+  background:var(--card-2);
+  border:1px solid var(--line);
+}
+.db-bar-label{
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  margin-right:.25rem;
+}
+.method-chip{
+  display:inline-flex;
+  align-items:center;
+  font-size:.72rem;
+  font-weight:500;
+  padding:.14rem .58rem;
+  border-radius:999px;
+  background:rgba(246,198,122,.14);
+  border:1px solid rgba(246,198,122,.35);
+  color:var(--gold);
+  margin-left:.4rem;
+}
+.meta-inline{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .uid-chip{
   font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
   font-size:.73rem;
@@ -418,9 +449,9 @@ footer{text-align:center;padding:1.5rem 1.5rem 2.5rem;color:var(--muted);font-si
 
 <main class="wrap" id="adminApp">
   <section class="panel">
-    <p class="eyebrow">Konsol Admin</p>
-    <h1>Kelola Akses Pembaca Full</h1>
-    <p class="sub">Memuat konsol admin…</p>
+    <p class="eyebrow">Konsol Database Admin</p>
+    <h1>Konfirmasi Pembelian &amp; Akses Pembaca</h1>
+    <p class="sub">Memuat konsol database admin…</p>
   </section>
 </main>
 
