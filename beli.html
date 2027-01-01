@@ -4,33 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Beli Edisi Lengkap — Tunggu Aku di Periode Selanjutnya</title>
-<meta name="description" content="Beli edisi lengkap novel Tunggu Aku di Periode Selanjutnya (hlm. 1–231) karya Akimitsu (Chandra Purna Irawan) seharga Rp 108.000,- melalui DM Instagram atau WhatsApp.">
+<meta name="description" content="Beli novel Tunggu Aku di Periode Selanjutnya karya Akimitsu (Chandra Purna Irawan): versi online Rp 30.000,- dan buku fisik Rp 108.000,- melalui DM Instagram atau WhatsApp.">
 <meta name="author" content="Chandra Purna Irawan">
 <meta name="theme-color" content="#140f2a">
 <meta property="og:type" content="product">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="Tunggu Aku di Periode Selanjutnya">
-<meta property="og:title" content="Beli Edisi Lengkap — Tunggu Aku di Periode Selanjutnya">
-<meta property="og:description" content="Edisi lengkap (hlm. 1–231) Rp 108.000,-. Pemesanan melalui DM Instagram @chandraeveryone atau WhatsApp.">
+<meta property="og:title" content="Beli Novel — Tunggu Aku di Periode Selanjutnya">
+<meta property="og:description" content="Versi online Rp 30.000,- • Buku fisik Rp 108.000,-. Pemesanan melalui DM Instagram @chandraeveryone atau WhatsApp.">
 <meta property="og:image" content="/cover-front.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Beli Edisi Lengkap — Tunggu Aku di Periode Selanjutnya">
-<meta name="twitter:description" content="Edisi lengkap (hlm. 1–231) Rp 108.000,-. Pemesanan melalui DM Instagram @chandraeveryone atau WhatsApp.">
+<meta name="twitter:title" content="Beli Novel — Tunggu Aku di Periode Selanjutnya">
+<meta name="twitter:description" content="Versi online Rp 30.000,- • Buku fisik Rp 108.000,-. Pemesanan melalui DM Instagram @chandraeveryone atau WhatsApp.">
 <meta name="twitter:image" content="/cover-front.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": "Tunggu Aku di Periode Selanjutnya (Edisi Lengkap)",
-  "description": "Edisi lengkap novel Tunggu Aku di Periode Selanjutnya (hlm. 1–231) karya Akimitsu (Chandra Purna Irawan).",
+  "name": "Tunggu Aku di Periode Selanjutnya",
+  "description": "Novel Tunggu Aku di Periode Selanjutnya (hlm. 1–231) karya Akimitsu (Chandra Purna Irawan): edisi online dan buku fisik.",
   "image": "/cover-front.jpg",
-  "offers": {
-    "@type": "Offer",
-    "price": "108000",
-    "priceCurrency": "IDR",
-    "availability": "https://schema.org/InStock",
-    "url": "/beli"
-  }
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Edisi Online (hlm. 1–231)",
+      "price": "30000",
+      "priceCurrency": "IDR",
+      "availability": "https://schema.org/InStock",
+      "url": "/beli"
+    },
+    {
+      "@type": "Offer",
+      "name": "Buku Fisik (Cetak)",
+      "price": "108000",
+      "priceCurrency": "IDR",
+      "availability": "https://schema.org/InStock",
+      "url": "/beli"
+    }
+  ]
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231c1747'/%3E%3Cstop offset='.65' stop-color='%237a3b6e'/%3E%3Cstop offset='1' stop-color='%23ef7b5c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='40' r='13' fill='%23ffe2a8'/%3E%3Crect y='44' width='64' height='20' fill='%23150d26'/%3E%3C/svg%3E">
@@ -203,32 +214,44 @@ nav{
 .buy-price-row{
   border-top:1px solid var(--line);
   border-bottom:1px solid var(--line);
-  padding:1.15rem 0;
+  padding:1.1rem 0;
   margin-bottom:1.5rem;
+  display:grid;
+  gap:.8rem;
+}
+.buy-price-item{
   display:flex;
   gap:1rem;
   align-items:center;
   justify-content:space-between;
   flex-wrap:wrap;
 }
-.buy-edition{display:grid;gap:.1rem}
+.buy-price-item + .buy-price-item{
+  padding-top:.75rem;
+  border-top:1px dashed var(--line);
+}
+.buy-edition{display:grid;gap:.08rem}
 .buy-edition strong{
-  font-size:.96rem;
-  font-weight:400;
-  color:var(--body);
+  font-size:.98rem;
+  font-weight:500;
+  color:var(--ink);
 }
 .buy-edition em{
   font-family:"Crimson Text",Georgia,serif;
   font-style:italic;
-  font-size:1.1rem;
+  font-size:1.05rem;
   color:var(--muted);
 }
 .buy-price{
-  font-size:clamp(1.45rem,3vw,1.95rem);
+  font-size:clamp(1.35rem,2.8vw,1.75rem);
   font-weight:700;
   letter-spacing:-.01em;
   color:var(--ink);
   white-space:nowrap;
+}
+.buy-price.is-print{
+  font-size:clamp(1.2rem,2.4vw,1.48rem);
+  color:var(--gold);
 }
 .buy-cta-primary{
   width:100%;

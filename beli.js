@@ -88,9 +88,9 @@ async function testConnection() {
 testConnection();
 
 const DEFAULT_STORE = {
-  onlinePrice: 108000,
-  printEnabled: false,
-  printPrice: 0,
+  onlinePrice: 30000,
+  printEnabled: true,
+  printPrice: 108000,
   paymentInstructions: "",
   confirmUrl: `https://www.instagram.com/${PRIMARY_IG}/`,
 };
@@ -226,8 +226,8 @@ function setNotice(type, text, extra = {}) {
   state.notice = text ? { type, text, ...extra } : null;
 }
 
-function formatRupiahCard(amount) {
-  const n = Number(amount) > 0 ? Math.round(Number(amount)) : 108000;
+function formatRupiahCard(amount, fallback = 30000) {
+  const n = Number(amount) > 0 ? Math.round(Number(amount)) : fallback;
   return `Rp ${n.toLocaleString("id-ID")},-`;
 }
 
@@ -338,9 +338,9 @@ async function loadStoreSettings() {
     if (snap.exists()) {
       const data = snap.data();
       state.store = {
-        onlinePrice: Number(data.onlinePrice) > 0 ? Number(data.onlinePrice) : 108000,
-        printEnabled: Boolean(data.printEnabled),
-        printPrice: Number(data.printPrice) > 0 ? Number(data.printPrice) : 0,
+        onlinePrice: Number(data.onlinePrice) > 0 ? Number(data.onlinePrice) : 30000,
+        printEnabled: data.printEnabled === undefined ? true : Boolean(data.printEnabled),
+        printPrice: Number(data.printPrice) > 0 ? Number(data.printPrice) : 108000,
         paymentInstructions: String(data.paymentInstructions || ""),
         confirmUrl: safeHttpsUrl(data.confirmUrl || "") || DEFAULT_STORE.confirmUrl,
       };
@@ -348,7 +348,7 @@ async function loadStoreSettings() {
       state.store = { ...DEFAULT_STORE };
     }
   } catch {
-    // Keep default Rp 108.000,- display if Firestore settings doc isn't set yet
+    // Keep default Online Rp 30.000,- & Fisik Rp 108.000,- display if Firestore settings doc isn't set yet
   }
 }
 
@@ -458,15 +458,21 @@ async function handleSubmitOrder(event) {
   state.busy = true;
   setNotice(null);
   render();
+  const packageId = form.elements.packageId?.value === "print" ? "print" : "online";
+  const isPrint = packageId === "print";
+  const packageName = isPrint ? "Buku Fisik (Cetak)" : "Edisi Online (hlm. 1–231)";
+  const price = isPrint
+    ? Number(state.store.printPrice) || 108000
+    : Number(state.store.onlinePrice) || 30000;
   try {
     await addDoc(collection(db, "orders"), {
       uid: state.user.uid,
       name,
       email: String(state.user.email || "").trim().toLowerCase().slice(0, 160),
       photoURL: String(state.user.photoURL || "").slice(0, 500),
-      packageId: "online",
-      packageName: "Edisi lengkap (hlm. 1–231)",
-      price: Number(state.store.onlinePrice) || 108000,
+      packageId,
+      packageName,
+      price,
       paymentMethod,
       note,
       status: "pending",
@@ -559,7 +565,8 @@ async function handleDeleteOrder(orderId) {
 async function handleSaveSettings(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  const onlinePrice = Math.max(0, Math.round(Number(form.elements.onlinePrice.value) || 108000));
+  const onlinePrice = Math.max(0, Math.round(Number(form.elements.onlinePrice.value) || 30000));
+  const printPrice = Math.max(0, Math.round(Number(form.elements.printPrice?.value) || 108000));
   const paymentInstructions = String(form.elements.paymentInstructions.value || "").trim().slice(0, 1000);
   const rawUrl = String(form.elements.confirmUrl.value || "").trim();
 
@@ -575,8 +582,8 @@ async function handleSaveSettings(event) {
   try {
     await setDoc(doc(db, "settings", "store"), {
       onlinePrice,
-      printEnabled: false,
-      printPrice: 0,
+      printEnabled: printPrice > 0,
+      printPrice,
       paymentInstructions,
       confirmUrl: rawUrl,
       updatedAt: serverTimestamp(),
@@ -647,11 +654,12 @@ function renderNotice() {
 
 function renderBuyCard() {
   const igUrl = safeHttpsUrl(state.store.confirmUrl) || `https://www.instagram.com/${PRIMARY_IG}/`;
-  const priceText = formatRupiahCard(state.store.onlinePrice);
+  const onlinePriceText = formatRupiahCard(state.store.onlinePrice, 30000);
+  const printPriceText = formatRupiahCard(state.store.printPrice, 108000);
 
   return el(
     "section",
-    { class: "buy-card", "aria-label": "Pembelian Edisi Lengkap" },
+    { class: "buy-card", "aria-label": "Pembelian Edisi Online dan Buku Fisik" },
     el(
       "div",
       { class: "buy-cover-col" },
@@ -680,18 +688,37 @@ function renderBuyCard() {
         el("strong", { text: "Tunggu Aku di Periode Selanjutnya" }),
         " dari ",
         el("strong", { text: "Bab 5 — Lena" }),
-        " sampai halaman 231, silakan beli edisi lengkapnya lalu masuk dengan akun Google Anda."
+        " sampai halaman 231, pilih versi ",
+        el("strong", { text: "online" }),
+        " atau ",
+        el("strong", { text: "buku fisik" }),
+        " melalui DM Instagram."
       ),
       el(
         "div",
         { class: "buy-price-row" },
         el(
           "div",
-          { class: "buy-edition" },
-          el("strong", { text: "Edisi lengkap (hlm. 1–231)" }),
-          el("em", { text: "Akimitsu (Chandra Purna Irawan)" })
+          { class: "buy-price-item" },
+          el(
+            "div",
+            { class: "buy-edition" },
+            el("strong", { text: "Edisi Online (hlm. 1–231)" }),
+            el("em", { text: "Akses baca digital • Akimitsu (Chandra Purna Irawan)" })
+          ),
+          el("div", { class: "buy-price", text: onlinePriceText })
         ),
-        el("div", { class: "buy-price", text: priceText })
+        el(
+          "div",
+          { class: "buy-price-item" },
+          el(
+            "div",
+            { class: "buy-edition" },
+            el("strong", { text: "Buku Fisik (Cetak)" }),
+            el("em", { text: "Edisi cetak lengkap" })
+          ),
+          el("div", { class: "buy-price is-print", text: printPriceText })
+        )
       ),
       el(
         "a",
@@ -845,8 +872,19 @@ function renderBuyerPanel() {
       el("h2", { text: "Konfirmasi pembelian Anda" }),
       el("p", {
         class: "auth-sub",
-        text: `Kirim konfirmasi untuk Edisi lengkap (${formatRupiahCard(state.store.onlinePrice)}) agar akses akun Google ini segera diaktifkan oleh penulis.`,
+        text: `Kirim konfirmasi untuk Edisi Online (${formatRupiahCard(state.store.onlinePrice, 30000)}) atau Buku Fisik (${formatRupiahCard(state.store.printPrice, 108000)}) agar pesanan segera diproses oleh penulis.`,
       }),
+      el(
+        "label",
+        { class: "field" },
+        el("span", { text: "Pilih edisi" }),
+        el(
+          "select",
+          { name: "packageId" },
+          el("option", { value: "online", text: `Edisi Online (hlm. 1–231) — ${formatRupiahCard(state.store.onlinePrice, 30000)}` }),
+          el("option", { value: "print", text: `Buku Fisik (Cetak) — ${formatRupiahCard(state.store.printPrice, 108000)}` })
+        )
+      ),
       el(
         "div",
         { class: "field-grid" },
@@ -1097,16 +1135,32 @@ function renderAdminSettingsPanel() {
     "form",
     { onSubmit: handleSaveSettings },
     el(
-      "label",
-      { class: "field" },
-      el("span", { text: "Harga Edisi Lengkap (Rp)" }),
-      el("input", {
-        type: "number",
-        name: "onlinePrice",
-        min: "1000",
-        step: "1000",
-        value: String(state.store.onlinePrice || 108000),
-      })
+      "div",
+      { class: "field-grid" },
+      el(
+        "label",
+        { class: "field" },
+        el("span", { text: "Harga Edisi Online (Rp)" }),
+        el("input", {
+          type: "number",
+          name: "onlinePrice",
+          min: "1000",
+          step: "1000",
+          value: String(state.store.onlinePrice || 30000),
+        })
+      ),
+      el(
+        "label",
+        { class: "field" },
+        el("span", { text: "Harga Buku Fisik (Rp)" }),
+        el("input", {
+          type: "number",
+          name: "printPrice",
+          min: "1000",
+          step: "1000",
+          value: String(state.store.printPrice || 108000),
+        })
+      )
     ),
     el(
       "label",

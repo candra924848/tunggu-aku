@@ -25,9 +25,9 @@ import { firebaseConfig } from "./firebase-config.js";
 const LOGIN_URL = "https://login-tunggu-aku.vercel.app/";
 const PRIMARY_IG = "chandraeveryone";
 const DEFAULT_STORE = {
-  onlinePrice: 108000,
-  printEnabled: false,
-  printPrice: 0,
+  onlinePrice: 30000,
+  printEnabled: true,
+  printPrice: 108000,
   paymentInstructions: "",
   confirmUrl: `https://www.instagram.com/${PRIMARY_IG}/`,
 };
@@ -115,8 +115,8 @@ function setNotice(type, text, extra = {}) {
   state.notice = text ? { type, text, ...extra } : null;
 }
 
-function formatRupiah(amount) {
-  const n = Number(amount) > 0 ? Math.round(Number(amount)) : 108000;
+function formatRupiah(amount, fallback = 30000) {
+  const n = Number(amount) > 0 ? Math.round(Number(amount)) : fallback;
   return `Rp ${n.toLocaleString("id-ID")},-`;
 }
 
@@ -239,9 +239,9 @@ async function loadAllAdminData() {
         if (snap.exists()) {
           const data = snap.data();
           state.store = {
-            onlinePrice: Number(data.onlinePrice) > 0 ? Number(data.onlinePrice) : 108000,
-            printEnabled: Boolean(data.printEnabled),
-            printPrice: Number(data.printPrice) > 0 ? Number(data.printPrice) : 0,
+            onlinePrice: Number(data.onlinePrice) > 0 ? Number(data.onlinePrice) : 30000,
+            printEnabled: data.printEnabled === undefined ? true : Boolean(data.printEnabled),
+            printPrice: Number(data.printPrice) > 0 ? Number(data.printPrice) : 108000,
             paymentInstructions: String(data.paymentInstructions || ""),
             confirmUrl: safeHttpsUrl(data.confirmUrl || "") || DEFAULT_STORE.confirmUrl,
           };
@@ -287,8 +287,8 @@ function exportOrdersCsv(list) {
       o.email || "",
       o.uid || "",
       o.paymentMethod || "",
-      o.packageName || "Edisi lengkap",
-      o.price ?? 108000,
+      o.packageName || "Edisi Online (hlm. 1–231)",
+      o.price ?? 30000,
       statusLabel(o.status),
       o.note || "",
     ]),
@@ -553,7 +553,8 @@ async function handleDeleteOrder(orderId) {
 async function handleSaveSettings(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  const onlinePrice = Math.max(0, Math.round(Number(form.elements.onlinePrice.value) || 108000));
+  const onlinePrice = Math.max(0, Math.round(Number(form.elements.onlinePrice.value) || 30000));
+  const printPrice = Math.max(0, Math.round(Number(form.elements.printPrice?.value) || 108000));
   const confirmUrl = String(form.elements.confirmUrl.value || "").trim();
   const paymentInstructions = String(form.elements.paymentInstructions.value || "").trim().slice(0, 1000);
 
@@ -569,8 +570,8 @@ async function handleSaveSettings(event) {
   try {
     await setDoc(doc(db, "settings", "store"), {
       onlinePrice,
-      printEnabled: false,
-      printPrice: 0,
+      printEnabled: printPrice > 0,
+      printPrice,
       paymentInstructions,
       confirmUrl,
       updatedAt: serverTimestamp(),
@@ -1085,16 +1086,32 @@ function renderSettingsTab() {
     "form",
     { onSubmit: handleSaveSettings },
     el(
-      "label",
-      { class: "field" },
-      el("span", { text: "Harga Edisi Lengkap (Rp)" }),
-      el("input", {
-        type: "number",
-        name: "onlinePrice",
-        min: "1000",
-        step: "1000",
-        value: String(state.store.onlinePrice || 108000),
-      })
+      "div",
+      { class: "field-grid" },
+      el(
+        "label",
+        { class: "field" },
+        el("span", { text: "Harga Edisi Online (Rp)" }),
+        el("input", {
+          type: "number",
+          name: "onlinePrice",
+          min: "1000",
+          step: "1000",
+          value: String(state.store.onlinePrice || 30000),
+        })
+      ),
+      el(
+        "label",
+        { class: "field" },
+        el("span", { text: "Harga Buku Fisik (Rp)" }),
+        el("input", {
+          type: "number",
+          name: "printPrice",
+          min: "1000",
+          step: "1000",
+          value: String(state.store.printPrice || 108000),
+        })
+      )
     ),
     el(
       "label",
