@@ -747,7 +747,35 @@ body.reader-modal-open{overflow:hidden}
   gap:.8rem;
   justify-content:center;
 }
+html.ta-intro-pending{background:#171442}
+html.ta-intro-pending body{overflow:hidden}
+html.ta-intro-pending body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:#171442;
+  z-index:998;
+}
+.footer-sep{margin:0 .5rem;opacity:.55}
+.footer-link{
+  color:inherit;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
 </style>
+<script>
+try {
+  var q = new URLSearchParams(location.search);
+  if (q.get("iklan") === "1" || sessionStorage.getItem("tunggu_aku_intro_seen") !== "1") {
+    document.documentElement.classList.add("ta-intro-pending");
+    setTimeout(function () {
+      if (!document.getElementById("tunggu-aku-intro-overlay")) {
+        document.documentElement.classList.remove("ta-intro-pending");
+      }
+    }, 1500);
+  }
+} catch (e) {}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#konten">Langsung ke isi utama</a>
@@ -870,7 +898,7 @@ body.reader-modal-open{overflow:hidden}
   </section>
 </main>
 
-<footer>© 2026 Chandra Purna Irawan. Seluruh hak cipta dilindungi.</footer>
+<footer>© 2026 Chandra Purna Irawan. Seluruh hak cipta dilindungi.<span class="footer-sep" aria-hidden="true">·</span><a class="footer-link" href="/iklan" id="replayIntroLink">Putar Iklan</a></footer>
 
 <script>
 (() => {
@@ -923,6 +951,16 @@ body.reader-modal-open{overflow:hidden}
     else if (media.addListener) media.addListener(onChange);
   }
 
+  const replayLink = document.getElementById("replayIntroLink");
+  if (replayLink) {
+    replayLink.addEventListener("click", (e) => {
+      if (typeof window.openNovelIntro === "function") {
+        e.preventDefault();
+        window.openNovelIntro();
+      }
+    });
+  }
+
   // Animasi reveal
   const els = Array.from(document.querySelectorAll(".rv"));
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -959,5 +997,6 @@ body.reader-modal-open{overflow:hidden}
   requestAnimationFrame(revealVisible);
 })();
 </script>
+<script src="/intro.js" defer></script>
 </body>
 </html>

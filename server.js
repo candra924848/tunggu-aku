@@ -17,8 +17,15 @@ const beliHtmlPath = path.join(__dirname, "beli.html");
 const beliJsPath = path.join(__dirname, "beli.js");
 const adminHtmlPath = path.join(__dirname, "admin.html");
 const adminJsPath = path.join(__dirname, "admin.js");
+const iklanHtmlPath = path.join(__dirname, "iklan.html");
+const introJsPath = path.join(__dirname, "intro.js");
 const readerJsPath = path.join(__dirname, "reader.js");
 const firebaseConfigJsPath = path.join(__dirname, "firebase-config.js");
+const SLIDE_ASSETS = {
+  "Main_1x_8a1778f9.png": path.join(__dirname, "public", "assets", "aistudio", "Main_1x_8a1778f9.png"),
+  "Slide2_1x_15c77fd5.png": path.join(__dirname, "public", "assets", "aistudio", "Slide2_1x_15c77fd5.png"),
+  "Slide3_1x_c9aafcab.png": path.join(__dirname, "public", "assets", "aistudio", "Slide3_1x_c9aafcab.png"),
+};
 
 let cachedFrontCover = null;
 function getFrontCoverBuffer() {
@@ -119,6 +126,30 @@ app.get("/firebase-config.js", (_req, res) => {
   res.type("application/javascript; charset=utf-8").sendFile(firebaseConfigJsPath);
 });
 
+app.get("/iklan", (_req, res) => {
+  res.sendFile(iklanHtmlPath);
+});
+
+app.get("/iklan.html", (_req, res) => {
+  res.sendFile(iklanHtmlPath);
+});
+
+app.get("/intro.js", (_req, res) => {
+  res.type("application/javascript; charset=utf-8").sendFile(introJsPath);
+});
+
+app.get("/assets/aistudio/:file", (req, res) => {
+  const fileName = String(req.params.file || "");
+  const target = Object.prototype.hasOwnProperty.call(SLIDE_ASSETS, fileName)
+    ? SLIDE_ASSETS[fileName]
+    : null;
+  if (!target || !fs.existsSync(target)) {
+    return res.status(404).end();
+  }
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  return res.sendFile(target);
+});
+
 app.get("/robots.txt", (req, res) => {
   const origin = getRequestOrigin(req);
   res
@@ -147,6 +178,11 @@ app.get("/sitemap.xml", (req, res) => {
     <loc>${origin}/beli</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${origin}/iklan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>`;
   res.type("application/xml; charset=utf-8").send(xml);
