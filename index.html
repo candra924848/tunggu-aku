@@ -762,6 +762,41 @@ html.ta-intro-pending body::after{
   text-decoration:underline;
   text-underline-offset:3px;
 }
+.copyright-wrap{
+  max-width:46rem;
+  margin:0 auto 1.5rem;
+  padding:0 1.25rem;
+}
+.copyright-box{
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:14px;
+  padding:1.4rem 1.6rem;
+  text-align:left;
+}
+.copyright-head{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  margin:0 0 .55rem;
+  font-family:Poppins,system-ui,sans-serif;
+  font-size:.95rem;
+  font-weight:500;
+  color:var(--accent);
+}
+.copyright-head svg{flex:0 0 auto}
+.copyright-box p{
+  margin:0 0 .55rem;
+  font-size:1rem;
+  line-height:1.65;
+  color:var(--ink);
+}
+.copyright-box p:last-child{
+  margin-bottom:0;
+  font-size:.94rem;
+  color:var(--muted);
+}
+.copyright-box strong{font-weight:600}
 </style>
 <script>
 try {
@@ -896,9 +931,24 @@ try {
       <a class="btn" href="/beli">Beli Novel</a>
     </div>
   </section>
+
+  <section class="copyright-wrap rv" id="hak-cipta" aria-labelledby="hak-cipta-judul">
+    <div class="copyright-box">
+      <h2 class="copyright-head" id="hak-cipta-judul">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M12 8v4M12 16h.01"/>
+        </svg>
+        <span>Peringatan Hak Cipta &amp; Larangan Plagiarisme</span>
+      </h2>
+      <p>Seluruh isi cerita, tokoh, kutipan, ilustrasi sampul, dan materi promosi novel <em>Tunggu Aku di Periode Selanjutnya</em> merupakan karya asli <strong>Chandra Purna Irawan (Akimitsu)</strong> yang dilindungi oleh <strong>Undang-Undang Republik Indonesia Nomor 28 Tahun 2014 tentang Hak Cipta</strong>.</p>
+      <p><strong>Dilarang keras</strong> mencuri, menyalin, menjiplak (plagiarisme), memodifikasi, memperbanyak, menyebarluaskan, atau memperjualbelikan sebagian maupun seluruh isi karya ini dalam bentuk cetak maupun digital tanpa izin tertulis dari penulis.</p>
+      <p>Segala bentuk pelanggaran hak cipta dapat diproses secara hukum sesuai sanksi pidana dan/atau perdata yang berlaku.</p>
+    </div>
+  </section>
 </main>
 
-<footer>© 2026 Chandra Purna Irawan. Seluruh hak cipta dilindungi.<span class="footer-sep" aria-hidden="true">·</span><a class="footer-link" href="/iklan" id="replayIntroLink">Putar Iklan</a></footer>
+<footer>© 2026 Chandra Purna Irawan (Akimitsu). Hak cipta dilindungi undang-undang.<span class="footer-sep" aria-hidden="true">·</span><a class="footer-link" href="/iklan" id="replayIntroLink">Putar Iklan</a></footer>
 
 <script>
 (() => {

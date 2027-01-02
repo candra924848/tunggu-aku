@@ -444,6 +444,14 @@
   background:#f7c58f;
   border-color:#f7c58f;
 }
+.ta-legal{
+  width:100%;
+  margin:.25rem 0 0;
+  text-align:center;
+  font-size:.72rem;
+  line-height:1.45;
+  color:rgba(255,243,214,.6);
+}
 
 @media (max-width:520px){
   .ta-hint{display:none}
@@ -608,7 +616,12 @@ html.ta-intro-lock, html.ta-intro-lock body{overflow:hidden}
     // Bottom bar
     const hintEl = el("div", { class: "ta-hint" });
     const ctaRow = el("div", { class: "ta-cta-row" });
-    const bottomBar = el("footer", { class: "ta-bottom" }, hintEl, ctaRow);
+    const legalEl = el("p", {
+      class: "ta-legal",
+      text: "© 2026 Akimitsu (Chandra Purna Irawan) · Dilindungi UU No. 28/2014 · Dilarang mencuri, menyalin, atau menjiplak.",
+    });
+    legalEl.hidden = true;
+    const bottomBar = el("footer", { class: "ta-bottom", style: "flex-wrap:wrap" }, hintEl, ctaRow, legalEl);
 
     root.appendChild(topBar);
     root.appendChild(stage);
@@ -711,7 +724,9 @@ html.ta-intro-lock, html.ta-intro-lock body{overflow:hidden}
         ctaRow.appendChild(enterBtn);
         ctaRow.appendChild(buyBtn);
         ctaRow.appendChild(replayBtn);
+        legalEl.hidden = false;
       } else {
+        legalEl.hidden = true;
         hintEl.textContent =
           index === 0
             ? "Geser layar atau tekan Selanjutnya"
